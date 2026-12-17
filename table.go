@@ -214,42 +214,43 @@ func (t *table) WithPrintHeaders(b bool) Table {
 }
 
 func (t *table) AddRow(vals ...interface{}) Table {
-	if len(vals) > len(t.header) {
-		vals = vals[:len(t.header)]
+	cells := make([]string, len(vals))
+	for i, val := range vals {
+		cells[i] = fmt.Sprint(val)
 	}
-
-	maxNumNewlines := 0
-	for _, val := range vals {
-		maxNumNewlines = max(strings.Count(fmt.Sprint(val), "\n"), maxNumNewlines)
-	}
-	for i := 0; i <= maxNumNewlines; i++ {
-		row := make([]string, len(t.header))
-		for j, val := range vals {
-			v := strings.Split(fmt.Sprint(val), "\n")
-			row[j] = safeOffset(v, i)
-		}
-		t.rows = append(t.rows, row)
-	}
-
+	t.addCells(cells)
 	return t
 }
 
 func (t *table) SetRows(rows [][]string) Table {
 	t.rows = [][]string{}
-	headerLength := len(t.header)
-
 	for _, row := range rows {
-		if len(row) >= headerLength {
-			t.rows = append(t.rows, row[:headerLength])
-		} else {
-			// pad short rows so every column is rendered, matching AddRow
-			padded := make([]string, headerLength)
-			copy(padded, row)
-			t.rows = append(t.rows, padded)
-		}
+		t.addCells(row)
+	}
+	return t
+}
+
+// addCells appends a row built from cells, truncating cells beyond the number
+// of columns, padding missing ones and splitting multi-line cells into
+// additional rows.
+func (t *table) addCells(cells []string) {
+	if len(cells) > len(t.header) {
+		cells = cells[:len(t.header)]
 	}
 
-	return t
+	lines := make([][]string, len(cells))
+	maxNumLines := 1
+	for j, cell := range cells {
+		lines[j] = strings.Split(cell, "\n")
+		maxNumLines = max(len(lines[j]), maxNumLines)
+	}
+	for i := 0; i < maxNumLines; i++ {
+		row := make([]string, len(t.header))
+		for j := range lines {
+			row[j] = safeOffset(lines[j], i)
+		}
+		t.rows = append(t.rows, row)
+	}
 }
 
 func (t *table) Print() {

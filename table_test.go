@@ -362,3 +362,29 @@ func TestSetRowsEmptyRowWithFirstColumnFormatter(t *testing.T) {
 		tbl.Print()
 	})
 }
+
+func TestTable_SetRows_WithNewLines(t *testing.T) {
+	t.Parallel()
+
+	// SetRows must split multi-line cells into extra rows like AddRow does.
+	var added, set bytes.Buffer
+	New("foo", "bar").WithWriter(&added).
+		AddRow("bippity", "boppity\nboop").
+		AddRow("1\n2", "x").
+		Print()
+	New("foo", "bar").WithWriter(&set).
+		SetRows([][]string{
+			{"bippity", "boppity\nboop"},
+			{"1\n2", "x"},
+		}).
+		Print()
+
+	expected := `foo      bar      
+bippity  boppity  
+         boop     
+1        x        
+2                 
+`
+	assert.Equal(t, expected, added.String())
+	assert.Equal(t, expected, set.String())
+}
