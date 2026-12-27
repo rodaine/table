@@ -202,6 +202,16 @@ func TestTable_AddRow_IgnoresExtraColumnNewlines(t *testing.T) {
 	}
 }
 
+func TestTable_ZeroWidthHeaderSeparator(t *testing.T) {
+	t.Parallel()
+
+	var buf bytes.Buffer
+	New("Name").WithWriter(&buf).WithWidthFunc(runewidth.StringWidth).
+		WithHeaderSeparatorRow('\u200b').WithPadding(0).AddRow("Jane").Print()
+
+	assert.Equal(t, "Name\nJane\n", buf.String())
+}
+
 func TestTable_WithHeaderSeparatorRow(t *testing.T) {
 	t.Parallel()
 

@@ -276,6 +276,9 @@ func (t *table) printHeaderSeparator(format string) {
 	// than one cell in a monospace context, we can get a number higher than 1
 	// here. Am example would be this emoji 🤣.
 	separatorCellWidth := t.Width(string([]rune{t.HeaderSeparatorRune}))
+	if separatorCellWidth <= 0 {
+		return
+	}
 	for index, headerName := range t.header {
 		headerCellWidth := t.Width(headerName)
 		// Note that this might not be evenly divisble. In this case we'll get a
