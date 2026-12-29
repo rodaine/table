@@ -28,9 +28,6 @@ go get github.com/rodaine/table
 package main
 
 import (
-  "fmt"
-  "strings"
-
   "github.com/fatih/color"
   "github.com/rodaine/table"
 )
@@ -42,11 +39,36 @@ func main() {
   tbl := table.New("ID", "Name", "Score", "Added")
   tbl.WithHeaderFormatter(headerFmt).WithFirstColumnFormatter(columnFmt)
 
-  for _, widget := range getWidgets() {
-    tbl.AddRow(widget.ID, widget.Name, widget.Cost, widget.Added)
-  }
+  tbl.AddRow(1, "Ada", 42, "2025-03-01")
+  tbl.AddRow(2, "Lin", 37, "2025-03-02")
 
   tbl.Print()
+}
+```
+
+**Capture the output as a string:**
+
+Use `WithWriter` to send a single table's output to a `strings.Builder` without
+changing `table.DefaultWriter` for other tables. Call `Print` before reading
+the string:
+
+```go
+package main
+
+import (
+    "fmt"
+    "strings"
+
+    "github.com/rodaine/table"
+)
+
+func main() {
+    var out strings.Builder
+    tbl := table.New("Name", "Score").WithWriter(&out)
+    tbl.AddRow("Ada", 42)
+    tbl.Print()
+
+    fmt.Print(out.String())
 }
 ```
 
